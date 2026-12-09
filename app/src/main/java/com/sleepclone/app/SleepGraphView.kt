@@ -6,119 +6,109 @@ import android.graphics.*
 import android.util.AttributeSet
 import android.view.View
 import android.view.animation.LinearInterpolator
-import kotlin.math.PI
-import kotlin.math.sin
+import kotlin.math.*
 
 class SleepGraphView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
 ) : View(context, attrs) {
 
-    private val points = mutableListOf(0.82f, 0.58f, 0.28f, 0.18f, 0.48f, 0.22f, 0.68f, 0.35f, 0.85f)
-    private var wavePhase = 0f
-    private var livePulse = 0.15f
-    var isLiveMode = false
+    var mode = 0
+    var centerMinutes = 8 * 60
+    private var shift = 0f
+    private var liveAmp = 0.2f
 
-    private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = 7f
-        strokeCap = Paint.Cap.ROUND
-        color = Color.parseColor("#FF8C24")
-        setShadowLayer(18f, 0f, 0f, Color.parseColor("#FF8C24"))
+    private val backHill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#0A2638"); style = Paint.Style.FILL }
+    private val frontHill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#0E364D"); style = Paint.Style.FILL }
+    private val windowGlow = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val cyanArc = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.parseColor("#38BDF8"); style = Paint.Style.STROKE; strokeWidth = 7f; strokeCap = Paint.Cap.ROUND
     }
-    private val wavePaint1 = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = 5f
-        color = Color.parseColor("#FF8C24")
+    private val tickPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#648296"); strokeWidth = 3f }
+    private val centerTickPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; strokeWidth = 5f }
+    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.parseColor("#8FA8B8"); textSize = 26f; textAlign = Paint.Align.CENTER
     }
-    private val wavePaint2 = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = 4f
-        color = Color.parseColor("#38BDF8")
-    }
-    private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-    private val gridPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#1A2C46")
-        strokeWidth = 2f
-    }
+    private val personPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; style = Paint.Style.FILL }
 
     init {
         ValueAnimator.ofFloat(0f, (2f * PI).toFloat()).apply {
-            duration = 2800
-            repeatCount = ValueAnimator.INFINITE
-            interpolator = LinearInterpolator()
-            addUpdateListener {
-                wavePhase = it.animatedValue as Float
-                livePulse += (0.15f - livePulse) * 0.08f
-                invalidate()
-            }
+            duration = 6000; repeatCount = ValueAnimator.INFINITE; interpolator = LinearInterpolator()
+            addUpdateListener { shift = it.animatedValue as Float; liveAmp += (0.2f - liveAmp) * 0.08f; invalidate() }
             start()
         }
     }
 
-    fun addPoint(v: Float) {
-        if (points.size > 45) points.removeAt(0)
-        points.add(v.coerceIn(0.1f, 0.95f))
-        livePulse = v.coerceIn(0.15f, 0.95f)
-    }
-
-    fun resetLive() {
-        points.clear()
-        points.add(0.85f)
-        isLiveMode = true
-    }
+    fun pushLive(v: Float) { liveAmp = v.coerceIn(0.2f, 1.0f) }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        val w = width.toFloat()
-        val h = height.toFloat()
+        val w = width.toFloat(); val h = height.toFloat()
         if (w <= 0 || h <= 0) return
 
-        for (i in 1..3) {
-            val y = h * i / 4f
-            canvas.drawLine(0f, y, w, y, gridPaint)
-        }
-
-        if (isLiveMode) {
-            val midY = h / 2f
-            val amp = (h * 0.36f) * livePulse
-            val p1 = Path()
-            val p2 = Path()
+        val pBack = Path().apply {
+            moveTo(0f, h)
             var x = 0f
             while (x <= w) {
-                val nx = x / w
-                val env = sin(nx * PI).toFloat()
-                val y1 = midY + sin(nx * 6f + wavePhase) * amp * env
-                val y2 = midY + sin(nx * 4.5f - wavePhase * 1.3f) * (amp * 0.75f) * env
-                if (x == 0f) { p1.moveTo(x, y1); p2.moveTo(x, y2) }
-                else { p1.lineTo(x, y1); p2.lineTo(x, y2) }
-                x += 8f
+                val y = h * 0.42f + sin(x / w * 4.2f + shift * 0.4f) * (h * 0.14f)
+                lineTo(x, y); x += 12f
             }
-            canvas.drawPath(p2, wavePaint2)
-            canvas.drawPath(p1, wavePaint1)
-            return
+            lineTo(w, h); close()
+        }
+        canvas.drawPath(pBack, backHill)
+
+        if (mode >= 2) {
+            val winW = w * 0.34f
+            windowGlow.shader = LinearGradient(0f, 0f, 0f, h, Color.parseColor("#4438BDF8"), Color.parseColor("#00051622"), Shader.TileMode.CLAMP)
+            canvas.drawRect(w / 2f - winW, h * 0.14f, w / 2f, h, windowGlow)
         }
 
-        if (points.size < 2) return
-        val path = Path()
-        val fillPath = Path()
-        val step = w / (points.size - 1)
+        val pFront = Path()
+        val arcPath = Path()
+        var personX = w * 0.5f; var personY = h * 0.5f
+        val mult = if (mode == 3) (0.6f + liveAmp * 0.8f) else 1f
 
-        points.forEachIndexed { i, p ->
-            val x = i * step
-            val y = h - (p * (h - 24f)) - 12f
-            if (i == 0) {
-                path.moveTo(x, y); fillPath.moveTo(x, h); fillPath.lineTo(x, y)
-            } else {
-                val prevX = (i - 1) * step
-                val prevY = h - (points[i - 1] * (h - 24f)) - 12f
-                val midX = (prevX + x) / 2f
-                path.cubicTo(midX, prevY, midX, y, x, y)
-                fillPath.cubicTo(midX, prevY, midX, y, x, y)
+        pFront.moveTo(0f, h)
+        var x = 0f; var startedArc = false
+        while (x <= w) {
+            val nx = x / w
+            val y = when (mode) {
+                0 -> h * 0.46f - sin(nx * PI * 2.1f).toFloat() * (h * 0.22f)
+                1 -> h * 0.52f - sin(nx * PI * 1.4f - 0.3f).toFloat() * (h * 0.26f)
+                else -> h * 0.48f + sin(nx * 5f + shift).toFloat() * (h * 0.15f * mult)
             }
-            if (i == points.lastIndex) { fillPath.lineTo(x, h); fillPath.close() }
+            pFront.lineTo(x, y)
+            if (mode == 0 && nx in 0.02f..0.28f) {
+                if (!startedArc) { arcPath.moveTo(x, y - 6f); startedArc = true } else arcPath.lineTo(x, y - 6f)
+            }
+            if (mode == 1 && nx in 0.12f..0.44f) {
+                if (!startedArc) { arcPath.moveTo(x, y - 6f); startedArc = true } else arcPath.lineTo(x, y - 6f)
+            }
+            if ((mode == 0 && abs(nx - 0.66f) < 0.02f) || (mode == 1 && abs(nx - 0.46f) < 0.02f)) {
+                personX = x; personY = y - 18f
+            }
+            x += 10f
         }
-        fillPaint.shader = LinearGradient(0f, 0f, 0f, h, Color.parseColor("#55FF8C24"), Color.TRANSPARENT, Shader.TileMode.CLAMP)
-        canvas.drawPath(fillPath, fillPaint)
-        canvas.drawPath(path, linePaint)
+        pFront.lineTo(w, h); pFront.close()
+        canvas.drawPath(pFront, frontHill)
+        if (startedArc) canvas.drawPath(arcPath, cyanArc)
+
+        if (mode == 0 || mode == 1) {
+            canvas.drawCircle(personX - 24f, personY + 4f, 11f, personPaint)
+            canvas.drawRoundRect(RectF(personX - 8f, personY - 8f, personX + 36f, personY + 14f), 14f, 14f, personPaint)
+        }
+
+        if (mode >= 2) {
+            val baseY = h * 0.22f
+            for (offset in -30..30 step 5) {
+                val px = w / 2f + (offset / 30f) * (w * 0.44f)
+                if (offset == 0) canvas.drawLine(px, baseY - 26f, px, baseY + 14f, centerTickPaint)
+                else if (offset % 15 == 0) canvas.drawLine(px, baseY - 14f, px, baseY + 10f, tickPaint)
+                else canvas.drawLine(px, baseY - 4f, px, baseY + 8f, tickPaint)
+                if (offset % 15 == 0) {
+                    val m = (centerMinutes + offset + 1440) % 1440
+                    canvas.drawText(String.format("%02d:%02d", m / 60, m % 60), px, baseY + 42f, textPaint)
+                }
+            }
+        }
     }
 }

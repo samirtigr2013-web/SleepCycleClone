@@ -1,173 +1,147 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#060B14"
-    android:fillViewport="true">
+    android:background="#051622">
+
+    <com.sleepclone.app.SleepGraphView
+        android:id="@+id/bgWaves"
+        android:layout_width="match_parent"
+        android:layout_height="350dp"
+        android:layout_gravity="bottom" />
 
     <LinearLayout
+        android:id="@+id/contentBox"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
+        android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="24dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:layout_marginTop="8dp">
-
+            android:gravity="end">
             <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="SLEEP CYCLE PRO"
-                android:textColor="#7B93B2"
-                android:textSize="13sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.18" />
-
-            <TextView
-                android:id="@+id/tvQuality"
+                android:id="@+id/btnInfo"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_card"
-                android:paddingHorizontal="14dp"
-                android:paddingVertical="6dp"
-                android:text="Качество сна: 94%"
-                android:textColor="#38BDF8"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/cardClock"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:background="@drawable/bg_card"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="24dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="БУДИЛЬНИК"
-                android:textColor="#7B93B2"
-                android:textSize="11sp"
-                android:letterSpacing="0.15" />
-
-            <TextView
-                android:id="@+id/tvClock"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="07:30"
-                android:textColor="#FFFFFF"
-                android:textSize="68sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvWindow"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Умное окно: 07:00 – 07:30"
-                android:textColor="#FF8C24"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
-                android:orientation="horizontal">
-
-                <Button
-                    android:id="@+id/btnPickTime"
-                    android:layout_width="wrap_content"
-                    android:layout_height="44dp"
-                    android:backgroundTint="#1B2E4B"
-                    android:text="Изменить время"
-                    android:textAllCaps="false"
-                    android:textColor="#FFFFFF" />
-
-                <Button
-                    android:id="@+id/btnMelody"
-                    android:layout_width="wrap_content"
-                    android:layout_height="44dp"
-                    android:layout_marginStart="10dp"
-                    android:backgroundTint="#1B2E4B"
-                    android:text="Звук: Мягкая арфа"
-                    android:textAllCaps="false"
-                    android:textColor="#38BDF8" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/bg_card"
-            android:orientation="vertical"
-            android:padding="18dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-                <TextView
-                    android:id="@+id/tvGraphTitle"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="СТАТИСТИКА ФАЗ СНА"
-                    android:textColor="#7B93B2"
-                    android:textSize="11sp"
-                    android:textStyle="bold"
-                    android:letterSpacing="0.12" />
-                <TextView
-                    android:id="@+id/tvPhaseLabel"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Готов ко сну"
-                    android:textColor="#FF8C24"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <com.sleepclone.app.SleepGraphView
-                android:id="@+id/sleepGraph"
-                android:layout_width="match_parent"
-                android:layout_height="155dp"
-                android:layout_marginTop="12dp" />
-
-            <TextView
-                android:id="@+id/tvStatus"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="Положите телефон на зарядку рядом с кроватью. Встряхните телефон утром для умного повтора."
-                android:textColor="#8EA5C2"
+                android:background="@drawable/bg_pill_dark"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="8dp"
+                android:text="О сне и фазах"
+                android:textColor="#94B0C2"
                 android:textSize="13sp" />
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvHeadline"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:gravity="center"
+            android:lineSpacingExtra="4dp"
+            android:text="Проснувшись во время\nглубокого сна, вы\nбудете уставшим."
+            android:textColor="#FFFFFF"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvSubline"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:text="Помогите мне проснуться в фазе\nлёгкого сна, не позднее 08:00."
+            android:textColor="#94B0C2"
+            android:textSize="15sp"
+            android:visibility="gone" />
+
+        <FrameLayout
+            android:id="@+id/pickerBox"
+            android:layout_width="260dp"
+            android:layout_height="185dp"
+            android:layout_marginTop="18dp"
+            android:background="@drawable/bg_time_box"
+            android:paddingHorizontal="20dp"
+            android:visibility="gone">
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_time_stroke" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <NumberPicker
+                    android:id="@+id/npHour"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:theme="@android:style/Theme.Holo" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text=":"
+                    android:textColor="#FFFFFF"
+                    android:textSize="32sp"
+                    android:textStyle="bold" />
+
+                <NumberPicker
+                    android:id="@+id/npMinute"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:theme="@android:style/Theme.Holo" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/tvPhaseStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Фаза: Глубокий сон"
+            android:textColor="#38BDF8"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
 
         <View
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1"
-            android:minHeight="20dp" />
+            android:layout_weight="1" />
 
         <Button
-            android:id="@+id/btnStart"
-            android:layout_width="match_parent"
-            android:layout_height="66dp"
-            android:background="@drawable/bg_btn_orange"
-            android:text="НАЧАТЬ СОН"
+            android:id="@+id/btnPrimary"
+            android:layout_width="250dp"
+            android:layout_height="58dp"
+            android:background="@drawable/bg_pill_orange"
+            app:backgroundTint="@null"
+            android:text="Далее"
+            android:textAllCaps="false"
             android:textColor="#FFFFFF"
-            android:textSize="17sp"
-            android:textStyle="bold"
-            android:letterSpacing="0.08" />
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnSecondary"
+            android:layout_width="210dp"
+            android:layout_height="48dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="14dp"
+            android:background="@drawable/bg_pill_dark"
+            app:backgroundTint="@null"
+            android:text="Пропустить"
+            android:textAllCaps="false"
+            android:textColor="#94B0C2"
+            android:textSize="15sp" />
     </LinearLayout>
-</ScrollView>
+</FrameLayout>
